@@ -1,0 +1,4 @@
+# 批量链接示例：每行一个 URL，或一行多个 http 链接
+# 以 # 开头的行为注释
+
+https://blog.csdn.net/m0_54748666/article/details/161167520

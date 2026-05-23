@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pachong · 视频内容分析</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="header">
+    <h1>Pachong</h1>
+    <p class="subtitle">B 站 · 网页 · 关键词搜索 · 批量/发现 · 本地视频 · <strong>Scrapling</strong> 抓取引擎</p>
+    <p id="scrapling-status" class="hint scrapling-status">正在检测 Scrapling…</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab active" data-tab="bili" role="tab" aria-selected="true">B 站视频/主页</button>
+    <button type="button" class="tab" data-tab="web" role="tab" aria-selected="false">任意网页</button>
+    <button type="button" class="tab" data-tab="search" role="tab" aria-selected="false">主题采集</button>
+    <button type="button" class="tab" data-tab="batch" role="tab" aria-selected="false">批量/发现</button>
+    <button type="button" class="tab" data-tab="local" role="tab" aria-selected="false">本地视频</button>
+  </nav>
+
+  <main class="panels">
+    <section id="panel-bili" class="panel active">
+      <form id="form-bili" class="card">
+        <label class="field">
+          <span>视频链接、BV 号或用户主页</span>
+          <input type="text" name="url" placeholder="任意 B 站链接：视频/直播/专栏/动态/番剧/播单/短链 b23.tv …" required />
+        </label>
+        <label class="field">
+          <span>Cookie（可选，也可放在 pachong/cookie.txt）</span>
+          <textarea name="cookie" rows="3" placeholder="SESSDATA=整段值（F12→应用程序→Cookie→SESSDATA）&#10;也可只粘贴值，程序会自动补上 SESSDATA="></textarea>
+        </label>
+        <p class="hint">摘要需本机已运行 <code>ollama serve</code>，且勾选「Ollama 文本摘要」。AI 会分两块：<strong>视频内容</strong>（标题/简介/字幕）与<strong>评论区反应</strong>（需勾选拉取评论）。</p>
+        <p class="hint">粘贴<strong>任意支持的 B 站链接</strong>即可：程序自动识别视频 / UP 主主页，并拉取标题、简介、播放、粉丝等基础字段（短链 b23.tv 会自动展开）。</p>
+        <p class="hint">热门/排行榜等<strong>未单独适配</strong>的 <code>/v/popular/…</code> 页面会走<strong>自动发现</strong>：抓取页面内嵌数据并探测 B 站 JSON 接口；配置 <code>cookie.txt</code> 可提高成功率。报告中的「数据接口」可核对来源。</p>
+        <div class="row checks">
+          <label><input type="checkbox" name="basic_only" value="1" /> 仅基础信息（更快，只需链接）</label>
+          <label><input type="checkbox" name="comments" value="1" checked /> 拉取评论</label>
+          <label><input type="checkbox" name="summarize" value="1" checked /> Ollama 文本摘要</label>
+        </div>
+        <details class="comment-filters-details" open>
+          <summary>评论筛选（含评论者 UID、等级、大会员、认证等）</summary>
+          <div class="row">
+            <label class="field">
+              <span>评论内容包含</span>
+              <input type="text" name="comment_keyword" placeholder="关键词" />
+            </label>
+            <label class="field">
+              <span>用户昵称/签名/UID 包含</span>
+              <input type="text" name="comment_user" placeholder="昵称或 mid" />
+            </label>
+          </div>
+          <div class="row">
+            <label class="field narrow">
+              <span>指定 UID</span>
+              <input type="text" name="comment_mid" placeholder="精确 mid" />
+            </label>
+            <label class="field narrow">
+              <span>最少点赞</span>
+              <input type="number" name="comment_min_likes" value="0" min="0" />
+            </label>
+            <label class="field narrow">
+              <span>最低等级</span>
+              <input type="number" name="comment_min_level" value="0" min="0" max="6" />
+            </label>
+          </div>
+          <div class="row checks">
+            <label><input type="checkbox" name="comment_vip_only" value="1" /> 仅大会员</label>
+            <label><input type="checkbox" name="comment_official_only" value="1" /> 仅认证账号</label>
+            <label><input type="checkbox" name="comment_top_only" value="1" /> 不含楼中楼</label>
+          </div>
+          <div class="row">
+            <label class="field narrow">
+              <span>排序</span>
+              <select name="comment_sort">
+                <option value="2" selected>热度</option>
+                <option value="0">时间</option>
+              </select>
+            </label>
+            <label class="field narrow">
+              <span>评论页数</span>
+              <input type="number" name="comment_pages" value="5" min="1" max="50" />
+            </label>
+            <label class="field narrow">
+              <span>每页条数</span>
+              <input type="number" name="comment_ps" value="20" min="1" max="20" />
+            </label>
+            <label class="field narrow">
+              <span>主页投稿页数</span>
+              <input type="number" name="space_video_pages" value="3" min="1" max="20" title="仅用户主页时拉取投稿列表" />
+            </label>
+          </div>
+        </details>
+        <div class="row">
+          <label class="field narrow">
+            <span>分 P 序号（可选，链接带 ?p= 会自动识别）</span>
+            <input type="number" name="page" value="" min="1" max="500" placeholder="1" />
+          </label>
+          <label class="field narrow">
+            <span>最多分 P（0=全部）</span>
+            <input type="number" name="max_parts" value="0" min="0" max="500" />
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span>查询某一时刻（可选，如 1:45）</span>
+            <input type="text" name="at" placeholder="1:45 或 105（秒）" />
+          </label>
+          <label class="field narrow">
+            <span>前后秒数</span>
+            <input type="number" name="window" value="6" min="1" max="120" step="0.5" />
+          </label>
+        </div>
+        <p class="hint warn">B 站链接<strong>不能截屏</strong>：程序不下载视频，只能按<strong>字幕时间轴</strong>查「说了什么」。要看画面请用「本地视频」上传文件。</p>
+        <div class="row actions">
+          <button type="button" id="btn-load-player" class="btn ghost">仅加载播放器</button>
+          <button type="submit" class="btn primary">开始分析</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="panel-web" class="panel">
+      <form id="form-web" class="card">
+        <label class="field">
+          <span>网页 URL</span>
+          <input type="url" name="url" placeholder="https://example.com/article 或新闻/博客/榜单页" required />
+        </label>
+        <label class="field">
+          <span>Cookie（可选，登录后才能看的页面）</span>
+          <textarea name="cookie" rows="2" placeholder="从浏览器 F12 复制 Cookie 整段"></textarea>
+        </label>
+        <p class="hint">自动提取：<strong>正文</strong>、文内<strong>图片/视频</strong>（结果区可直接预览）、<strong>Open Graph</strong>、<strong>JSON-LD</strong> 等；CSDN/博客等会解析 <code>#content_views</code> 等区域。</p>
+        <p class="hint">纯 JavaScript 渲染且无正文的页面可能只有标题/摘要；登录可见内容请填写 Cookie。已集成 <strong>Scrapling</strong>（curl_cffi / 可选浏览器）。</p>
+        <fieldset class="fetch-fieldset">
+          <legend>抓取引擎</legend>
+          <div class="row">
+            <label class="field narrow">
+              <span>引擎</span>
+              <select name="fetch_engine">
+                <option value="auto" selected>自动（Scrapling → urllib）</option>
+                <option value="scrapling">仅 Scrapling 静态</option>
+                <option value="urllib">仅 urllib</option>
+                <option value="dynamic">浏览器（SPA）</option>
+                <option value="stealth">隐身（反爬）</option>
+              </select>
+            </label>
+            <label class="field narrow">
+              <span>报告格式</span>
+              <select name="report_format">
+                <option value="txt" selected>纯文本 .txt</option>
+                <option value="md">Markdown .md</option>
+              </select>
+            </label>
+          </div>
+          <div class="row checks">
+            <label><input type="checkbox" name="dynamic_fallback" value="1" checked /> 正文过短时用浏览器重抓</label>
+          </div>
+        </fieldset>
+        <label class="field narrow">
+          <span>最多条目</span>
+          <input type="number" name="limit" value="50" min="5" max="120" />
+        </label>
+        <fieldset class="export-fieldset">
+          <legend>保存为文件</legend>
+          <label><input type="checkbox" name="save_files" value="1" checked /> 保存到文件夹</label>
+          <label><input type="checkbox" name="export_images" value="1" /> 下载配图</label>
+        </fieldset>
+        <button type="submit" class="btn primary">提取网页</button>
+      </form>
+    </section>
+
+    <section id="panel-search" class="panel">
+      <form id="form-search" class="card">
+        <label class="field">
+          <span>主题 / 关键词</span>
+          <input type="text" name="query" placeholder="如：东北虎、大模型微调（不限平台，自动进每个网页抓正文）" required />
+        </label>
+        <label class="field">
+          <span>你的具体需求（可选，给 AI 判断用；留空则用上面的关键词）</span>
+          <textarea name="user_need" rows="2" placeholder="例：只要讲东北虎野生保护、种群数量的科普/新闻，不要电影、球队、游戏昵称"></textarea>
+        </label>
+        <div class="row checks">
+          <label><input type="checkbox" name="quality_mode" value="1" checked /> 高相关 + 充实正文（推荐）</label>
+          <label><input type="checkbox" name="all_platforms" value="1" checked /> 不限平台（全网 + 各站）</label>
+          <label><input type="checkbox" name="strict_relevance" value="1" checked /> 标题/摘要含关键词</label>
+          <label><input type="checkbox" name="verify_content" value="1" checked /> 进页后正文校验</label>
+          <label><input type="checkbox" name="ai_led" value="1" checked /> <strong>AI 主导采集</strong>（规划→多查询→质检→结构化→综述）</label>
+          <label><input type="checkbox" name="agent_fetch" value="1" checked /> Agent 抓取（失败自动换引擎重试）</label>
+          <label><input type="checkbox" name="review_mode" value="1" checked /> 边界页进审核队列（5–6 分待人工采纳）</label>
+          <label><input type="checkbox" name="ai_relevance" value="1" /> 手动模式：仅 AI 筛正文（不勾选「AI 主导」时生效）</label>
+          <label><input type="checkbox" name="ai_verify_images" value="1" checked /> AI 校验配图（需 <code>ollama pull llava</code>）</label>
+        </div>
+        <fieldset class="platform-fieldset" id="platform-pick-fieldset">
+          <legend>指定平台（取消「不限平台」后生效）</legend>
+          <div class="platform-grid">
+            <label><input type="checkbox" name="platforms" value="web" checked /> 全网 DuckDuckGo</label>
+            <label><input type="checkbox" name="platforms" value="bilibili" checked /> B 站</label>
+            <label><input type="checkbox" name="platforms" value="csdn" checked /> CSDN</label>
+            <label><input type="checkbox" name="platforms" value="juejin" /> 掘金</label>
+            <label><input type="checkbox" name="platforms" value="zhihu" /> 知乎</label>
+            <label><input type="checkbox" name="platforms" value="bing" /> Bing</label>
+            <label><input type="checkbox" name="platforms" value="github" /> GitHub</label>
+            <label><input type="checkbox" name="platforms" value="segmentfault" /> SF</label>
+          </div>
+        </fieldset>
+        <label class="field">
+          <span>Cookie（可选）</span>
+          <textarea name="cookie" rows="2" placeholder="登录态 / 反爬较严时填写"></textarea>
+        </label>
+        <p class="hint"><strong>阶段一</strong>：搜索页解析 + 相关度排序；<strong>阶段二</strong>：进页抓正文，AI 可筛文字与<strong>配图</strong>（每页最多抽 4 张送视觉模型判断是否与主题一致）。需 <code>ollama serve</code>；配图校验需 <code>ollama pull llava</code>。</p>
+        <div class="row">
+          <label class="field narrow">
+            <span>搜索保留</span>
+            <input type="number" name="top" value="25" min="1" max="80" />
+          </label>
+          <label class="field narrow">
+            <span>最低相关度</span>
+            <input type="number" name="min_score" value="3.5" min="0" max="20" step="0.5" />
+          </label>
+          <label class="field narrow">
+            <span>最少正文字数</span>
+            <input type="number" name="min_article_chars" value="400" min="0" max="5000" step="50" />
+          </label>
+          <label class="field narrow">
+            <span>最多采集</span>
+            <input type="number" name="max_fetch" value="15" min="1" max="50" />
+          </label>
+          <label class="field narrow">
+            <span>间隔（秒）</span>
+            <input type="number" name="sleep" value="0.5" min="0" max="5" step="0.1" />
+          </label>
+        </div>
+        <details class="search-advanced">
+          <summary>高级选项</summary>
+          <div class="row">
+            <label class="field narrow">
+              <span>每站搜索上限</span>
+              <input type="number" name="limit_per_platform" value="40" min="10" max="120" />
+            </label>
+            <label class="field narrow">
+              <span>网页子链上限</span>
+              <input type="number" name="web_limit" value="80" min="5" max="120" />
+            </label>
+          </div>
+          <div class="row checks">
+            <label><input type="checkbox" name="bili_full" value="1" /> B 站含字幕（很慢）</label>
+          </div>
+          <fieldset class="fetch-fieldset">
+            <legend>网页抓取（Scrapling）</legend>
+            <div class="row">
+              <label class="field narrow">
+                <span>引擎</span>
+                <select name="fetch_engine">
+                  <option value="auto" selected>自动</option>
+                  <option value="scrapling">Scrapling 静态</option>
+                  <option value="urllib">urllib</option>
+                  <option value="dynamic">浏览器</option>
+                  <option value="stealth">隐身</option>
+                </select>
+              </label>
+              <label class="field narrow">
+                <span>报告</span>
+                <select name="report_format">
+                  <option value="txt" selected>.txt</option>
+                  <option value="md">.md</option>
+                </select>
+              </label>
+            </div>
+            <label><input type="checkbox" name="dynamic_fallback" value="1" checked /> 正文过短浏览器重抓</label>
+          </fieldset>
+          <div class="row">
+            <label class="field narrow">
+              <span>AI 最低分（0–10）</span>
+              <input type="number" name="ai_min_score" value="6" min="0" max="10" step="0.5" />
+            </label>
+            <label class="field">
+              <span>Ollama 文本模型</span>
+              <input type="text" name="ollama_model" value="llama3.2:latest" placeholder="llama3.2:latest" />
+            </label>
+            <label class="field">
+              <span>Ollama 视觉模型（配图校验）</span>
+              <input type="text" name="ollama_vision_model" value="llava" placeholder="llava" />
+            </label>
+          </div>
+        </details>
+        <fieldset class="export-fieldset">
+          <legend>保存为文件</legend>
+          <label><input type="checkbox" name="save_files" value="1" checked /> 采集完成后整理到文件夹（<code>pachong/exports/</code>）</label>
+          <label><input type="checkbox" name="export_images" value="1" /> 同时下载正文配图到各页 <code>images/</code></label>
+          <label class="field">
+            <span>自定义导出目录（可选，留空则自动生成）</span>
+            <input type="text" name="export_dir" placeholder="如 D:\资料\东北虎采集" />
+          </label>
+        </fieldset>
+        <div class="row actions">
+          <button type="submit" class="btn primary" id="btn-topic-collect">采集相关内容</button>
+          <button type="button" class="btn ghost" id="btn-search-preview">仅预览链接清单</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="panel-batch" class="panel">
+      <form id="form-batch" class="card" enctype="multipart/form-data">
+        <label class="field">
+          <span>链接列表文件（.txt / .md / .csv / .json）</span>
+          <input type="file" name="links_file" accept=".txt,.md,.csv,.json,text/plain" />
+        </label>
+        <label class="field">
+          <span>或直接粘贴链接（每行一个，或行内多个 http 链接；# 开头为注释）</span>
+          <textarea name="links_text" rows="8" placeholder="# 示例&#10;https://blog.csdn.net/xxx/article/details/123&#10;https://www.bilibili.com/video/BVxxxx"></textarea>
+        </label>
+        <label class="field">
+          <span>Cookie（可选）</span>
+          <textarea name="cookie" rows="2" placeholder="B 站或需登录页面时从 F12 复制"></textarea>
+        </label>
+        <p class="hint">将<strong>逐个访问</strong>文件中的链接：普通网页提取正文/图片/附件；B 站链接默认只拉<strong>基础信息</strong>（较快）。结果区可<strong>直接预览图片</strong>、嵌入播放可识别的视频。合并为一份长报告，可下载 .txt。</p>
+        <div class="row">
+          <label class="field narrow">
+            <span>最多处理</span>
+            <input type="number" name="max_urls" value="30" min="1" max="200" />
+          </label>
+          <label class="field narrow">
+            <span>间隔（秒）</span>
+            <input type="number" name="sleep" value="0.5" min="0" max="5" step="0.1" />
+          </label>
+          <label class="field narrow">
+            <span>单页条目上限</span>
+            <input type="number" name="web_limit" value="50" min="5" max="120" />
+          </label>
+        </div>
+        <div class="row checks">
+          <label><input type="checkbox" name="bili_full" value="1" /> B 站走完整分析（含字幕，很慢，不建议大批量）</label>
+        </div>
+        <fieldset class="fetch-fieldset">
+          <legend>网页抓取（Scrapling）</legend>
+          <div class="row">
+            <label class="field narrow">
+              <span>引擎</span>
+              <select name="fetch_engine">
+                <option value="auto" selected>自动</option>
+                <option value="scrapling">Scrapling 静态</option>
+                <option value="urllib">urllib</option>
+                <option value="dynamic">浏览器</option>
+                <option value="stealth">隐身</option>
+              </select>
+            </label>
+            <label class="field narrow">
+              <span>报告</span>
+              <select name="report_format">
+                <option value="txt" selected>.txt</option>
+                <option value="md">.md</option>
+              </select>
+            </label>
+          </div>
+          <label><input type="checkbox" name="dynamic_fallback" value="1" checked /> 正文过短浏览器重抓</label>
+        </fieldset>
+        <fieldset class="export-fieldset">
+          <legend>保存为文件</legend>
+          <label><input type="checkbox" name="save_files" value="1" checked /> 整理到文件夹（每页独立文件 + 合并报告）</label>
+          <label><input type="checkbox" name="export_images" value="1" /> 下载配图</label>
+        </fieldset>
+        <button type="submit" class="btn primary">批量提取并合并</button>
+      </form>
+
+      <form id="form-discover" class="card card-spaced" enctype="multipart/form-data">
+        <h3 class="card-subtitle">从 Hub 种子发现链接（第一步）</h3>
+        <label class="field">
+          <span>种子预设</span>
+          <select name="seed_preset">
+            <option value="master" selected>全站合集 master_hubs</option>
+            <option value="csdn">CSDN 频道/搜索</option>
+            <option value="bilibili">B 站排行榜/分区</option>
+            <option value="juejin">掘金分类</option>
+            <option value="zhihu">知乎话题</option>
+            <option value="ai_ml">领域 · AI/机器学习</option>
+            <option value="exam_cs">领域 · 计算机考研</option>
+            <option value="career">领域 · 求职面试</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>或上传种子 .txt / 粘贴 hub URL</span>
+          <input type="file" name="seeds_file" accept=".txt,.md,text/plain" />
+          <textarea name="seeds_text" rows="3" placeholder="每行一个榜单/频道/搜索页 URL"></textarea>
+        </label>
+        <label class="field">
+          <span>Cookie（可选）</span>
+          <textarea name="cookie" rows="1" placeholder="与上方批量表单独立，可留空使用 cookie.txt"></textarea>
+        </label>
+        <div class="row">
+          <label class="field narrow">
+            <span>每 hub 链接数</span>
+            <input type="number" name="limit_per_hub" value="50" min="10" max="120" />
+          </label>
+          <label class="field narrow">
+            <span>间隔（秒）</span>
+            <input type="number" name="sleep" value="0.4" min="0" max="5" step="0.1" />
+          </label>
+          <label class="field narrow">
+            <span>发现后最多抓取</span>
+            <input type="number" name="max_fetch" value="20" min="1" max="200" title="仅「发现并抓取」" />
+          </label>
+        </div>
+        <fieldset class="fetch-fieldset">
+          <legend>网页抓取（Scrapling）</legend>
+          <div class="row">
+            <label class="field narrow">
+              <span>引擎</span>
+              <select name="fetch_engine">
+                <option value="auto" selected>自动</option>
+                <option value="dynamic">浏览器</option>
+                <option value="stealth">隐身</option>
+              </select>
+            </label>
+            <label class="field narrow">
+              <span>报告</span>
+              <select name="report_format">
+                <option value="txt" selected>.txt</option>
+                <option value="md">.md</option>
+              </select>
+            </label>
+          </div>
+          <label><input type="checkbox" name="dynamic_fallback" value="1" checked /> 正文过短浏览器重抓</label>
+        </fieldset>
+        <div class="row actions">
+          <button type="submit" class="btn ghost">仅发现链接</button>
+          <button type="button" class="btn primary" id="btn-discover-fetch">发现并抓取正文</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="panel-local" class="panel">
+      <form id="form-local" class="card" enctype="multipart/form-data">
+        <label class="field">
+          <span>视频文件</span>
+          <input type="file" name="video" accept="video/*,.mp4,.mkv,.webm,.mov,.avi" required />
+        </label>
+        <label class="field">
+          <span>分析模式</span>
+          <select name="local_mode">
+            <option value="both" selected>听 + 看 + 摘要</option>
+            <option value="audio">仅语音转写 (Whisper)</option>
+            <option value="vision">仅画面描述 (llava)</option>
+          </select>
+        </label>
+        <div class="row">
+          <label class="field narrow">
+            <span>截帧数</span>
+            <input type="number" name="frames" value="6" min="1" max="24" />
+          </label>
+          <label class="field">
+            <span>Whisper 模型</span>
+            <input type="text" name="whisper_model" value="small" />
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span>查询某一时刻（可选，可截该帧图）</span>
+            <input type="text" name="at" placeholder="1:45 或 105（秒）" />
+          </label>
+          <label class="field narrow">
+            <span>前后秒数</span>
+            <input type="number" name="window" value="6" min="1" max="120" step="0.5" />
+          </label>
+        </div>
+        <p class="hint">需要：ffmpeg、ollama serve；听+看需要 whisper CLI 与 ollama pull llava。填写时刻后会显示该秒截图。</p>
+        <button type="submit" class="btn primary">开始分析</button>
+      </form>
+    </section>
+
+    <section class="card result-card">
+      <div id="space-wrap" class="space-wrap" hidden>
+        <div class="space-profile card-inner">
+          <img id="space-avatar" class="space-avatar" alt="" />
+          <div class="space-profile-text">
+            <h2 id="space-name"></h2>
+            <p id="space-meta" class="player-meta"></p>
+            <p id="space-sign" class="space-sign"></p>
+            <a id="space-link" href="#" target="_blank" rel="noopener noreferrer">打开 B 站主页</a>
+          </div>
+        </div>
+        <h3 id="space-videos-title" class="space-videos-title">近期投稿</h3>
+        <p class="hint space-list-hint">列表中每条可点「解析内容」单独拉字幕/评论/摘要；选项沿用上方表单（评论、Ollama 等）。</p>
+        <div id="space-videos" class="space-videos"></div>
+      </div>
+      <div id="player-wrap" class="player-wrap" hidden>
+        <div class="player-head">
+          <h2>视频播放</h2>
+          <p id="player-meta" class="player-meta"></p>
+        </div>
+        <iframe
+          id="bili-player"
+          title="哔哩哔哩播放器"
+          src=""
+          allowfullscreen="true"
+          scrolling="no"
+          frameborder="0"
+        ></iframe>
+        <p class="player-foot">
+          <a id="bili-watch-link" href="#" target="_blank" rel="noopener noreferrer">在哔哩哔哩打开</a>
+          · 使用官方嵌入式播放器，不下载视频文件
+        </p>
+      </div>
+      <div class="result-head">
+        <h2>结果</h2>
+        <button type="button" id="btn-copy" class="btn ghost" disabled>复制</button>
+        <button type="button" id="btn-download" class="btn ghost" disabled>下载 .txt</button>
+      </div>
+      <div id="review-queue-wrap" class="review-queue-wrap card-inner" hidden>
+        <div class="review-queue-head">
+          <h2>待审核</h2>
+          <p id="review-queue-meta" class="review-queue-meta"></p>
+          <div class="review-queue-actions">
+            <button type="button" id="btn-review-apply" class="btn primary" disabled>应用审核结果</button>
+            <button type="button" id="btn-review-approve-all" class="btn ghost" disabled>全部采纳</button>
+          </div>
+        </div>
+        <div id="review-queue-list" class="review-queue-list"></div>
+      </div>
+      <div id="comments-wrap" class="comments-wrap" hidden>
+        <div class="comments-head">
+          <h2>评论列表</h2>
+          <p id="comments-stats" class="comments-stats"></p>
+        </div>
+        <div id="comments-live-filters" class="comments-live-filters">
+          <input type="text" id="live-filter-keyword" placeholder="页内再筛：评论内容" />
+          <input type="text" id="live-filter-user" placeholder="页内再筛：用户/UID" />
+          <input type="number" id="live-filter-min-likes" placeholder="最少赞" min="0" />
+          <button type="button" id="btn-apply-live-filter" class="btn ghost">应用页内筛选</button>
+          <button type="button" id="btn-reset-live-filter" class="btn ghost">重置</button>
+        </div>
+        <div id="comments-list" class="comments-list"></div>
+      </div>
+      <div id="ai-analysis-wrap" class="ai-analysis-wrap" hidden>
+        <h2 class="ai-analysis-heading">AI 分析</h2>
+        <div class="ai-analysis-grid">
+          <section class="ai-analysis-card">
+            <h3>视频内容</h3>
+            <pre id="ai-video-summary" class="ai-analysis-body"></pre>
+          </section>
+          <section class="ai-analysis-card">
+            <h3>评论区反应</h3>
+            <pre id="ai-comments-summary" class="ai-analysis-body"></pre>
+          </section>
+        </div>
+      </div>
+      <div id="media-gallery-wrap" class="media-gallery-wrap card-inner" hidden>
+        <div class="media-gallery-head">
+          <h2 class="media-gallery-heading">图片与视频</h2>
+          <p id="media-gallery-meta" class="media-gallery-meta"></p>
+        </div>
+        <section id="media-images-section" class="media-section" hidden>
+          <h3 class="media-section-title">图片</h3>
+          <div id="media-images-grid" class="media-images-grid"></div>
+        </section>
+        <section id="media-videos-section" class="media-section" hidden>
+          <h3 class="media-section-title">视频 / 嵌入</h3>
+          <div id="media-videos-list" class="media-videos-list"></div>
+        </section>
+      </div>
+      <div id="media-lightbox" class="media-lightbox" hidden aria-hidden="true">
+        <button type="button" class="media-lightbox-close" id="media-lightbox-close" aria-label="关闭">×</button>
+        <img id="media-lightbox-img" class="media-lightbox-img" alt="预览" />
+        <p id="media-lightbox-caption" class="media-lightbox-caption"></p>
+      </div>
+      <div id="web-article-wrap" class="web-article-wrap card-inner" hidden>
+        <h2 class="web-article-heading">文章正文</h2>
+        <pre id="web-article-body" class="web-article-body"></pre>
+      </div>
+      <div id="status" class="status" hidden></div>
+      <div id="frame-wrap" class="frame-wrap" hidden>
+        <p class="frame-caption">该时刻截图（仅本地视频）</p>
+        <img id="frame-img" alt="视频截图" />
+      </div>
+      <pre id="output" class="output">在此显示分析报告…</pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>仅绑定本机 127.0.0.1 · 请遵守平台协议与版权 · B 站模式不下载视频</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Optional: stronger HTTP fetch + browser fallback for pachong web/topic/batch.
+# Install from repo root or pachong dir:
+#   pip install -r requirements-scrapling.txt
+#   scrapling install
+scrapling[fetchers]>=0.4.8

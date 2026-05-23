@@ -1,0 +1,6 @@
+# 高质量单篇示例（可跳过 discover，直接 batch_links）
+# 你收集到的好文可追加在此
+
+https://blog.csdn.net/m0_54748666/article/details/161167520
+https://www.ruanyifeng.com/blog/2016/11/javascript-grammar.html
+https://docs.python.org/zh-cn/3/tutorial/introduction.html

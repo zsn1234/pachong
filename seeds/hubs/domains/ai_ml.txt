@@ -1,0 +1,19 @@
+# 领域：人工智能 / 机器学习 / 深度学习
+
+https://blog.csdn.net/nav/ai
+https://so.csdn.net/so/search?q=深度学习入门&t=all&o=vip&s=0&l=&f=&p=1
+https://so.csdn.net/so/search?q=Transformer&t=all&o=vip&s=0&l=&f=&p=1
+https://so.csdn.net/so/search?q=大模型微调&t=all&o=vip&s=0&l=&f=&p=1
+
+https://juejin.cn/ai
+https://juejin.cn/tag/机器学习
+https://juejin.cn/tag/ChatGPT
+
+https://www.zhihu.com/topic/19551275
+https://www.zhihu.com/topic/21512407
+
+https://github.com/topics/machine-learning
+https://github.com/topics/deep-learning
+https://github.com/topics/llm
+
+https://www.bilibili.com/v/popular/rank/knowledge

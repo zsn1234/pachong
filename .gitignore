@@ -1,0 +1,11 @@
+# Local secrets — never commit
+cookie.txt
+*.cookie
+.env
+
+# Discovered link lists (regenerate locally)
+seeds/discovered/*_links.txt
+seeds/discovered/*_manifest.json
+reports/
+exports/
+test_batch_out.txt

@@ -1,0 +1,22 @@
+# 知乎 · 话题/圆桌 hub（部分内容需登录）
+# 发现：zhuanlan.zhihu.com/p/、question/
+
+# 编程与计算机
+https://www.zhihu.com/topic/19552832
+https://www.zhihu.com/topic/19551147
+https://www.zhihu.com/topic/19552428
+https://www.zhihu.com/topic/19552825
+
+# AI / 数据
+https://www.zhihu.com/topic/19551275
+https://www.zhihu.com/topic/21512407
+
+# 考研 / 学习
+https://www.zhihu.com/topic/20080843
+https://www.zhihu.com/topic/20080844
+
+# 求职
+https://www.zhihu.com/topic/19550517
+
+# 专栏广场
+https://www.zhihu.com/column-square

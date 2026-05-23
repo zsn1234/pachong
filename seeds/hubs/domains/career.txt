@@ -1,0 +1,14 @@
+# 领域：求职 / 简历 / 面试
+
+https://so.csdn.net/so/search?q=Java面试&t=all&o=vip&s=0&l=&f=&p=1
+https://so.csdn.net/so/search?q=前端面试题&t=all&o=vip&s=0&l=&f=&p=1
+https://so.csdn.net/so/search?q=简历项目经历&t=all&o=vip&s=0&l=&f=&p=1
+
+https://juejin.cn/tag/面试
+https://juejin.cn/search?query=八股文
+
+https://www.zhihu.com/topic/19550517
+https://www.nowcoder.com/discuss?type=2&order=1
+
+https://github.com/dend/awesome-interview-questions
+https://www.bilibili.com/v/popular/rank/career

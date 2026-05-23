@@ -1,0 +1,13 @@
+# 领域：数据库 / 大数据 / 数据分析
+
+https://blog.csdn.net/nav/database
+https://so.csdn.net/so/search?q=MySQL优化&t=all&o=vip&s=0&l=&f=&p=1
+https://so.csdn.net/so/search?q=Redis&t=all&o=vip&s=0&l=&f=&p=1
+https://so.csdn.net/so/search?q=Spark&t=all&o=vip&s=0&l=&f=&p=1
+
+https://juejin.cn/database
+https://juejin.cn/tag/SQL
+https://juejin.cn/tag/大数据
+
+https://www.runoob.com/sql/sql-tutorial.html
+https://segmentfault.com/tags/mysql

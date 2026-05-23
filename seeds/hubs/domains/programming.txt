@@ -1,0 +1,13 @@
+# 领域：编程 / 软件工程（跨平台搜索与导航）
+
+https://so.csdn.net/so/search?q=设计模式&t=all&o=vip&s=0&l=&f=&p=1
+https://so.csdn.net/so/search?q=并发编程&t=all&o=vip&s=0&l=&f=&p=1
+https://juejin.cn/search?query=TypeScript
+https://juejin.cn/search?query=微服务
+https://segmentfault.com/tags/设计模式
+
+https://github.com/trending/python?since=monthly
+https://github.com/trending/javascript?since=monthly
+
+https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide
+https://docs.python.org/zh-cn/3/faq/

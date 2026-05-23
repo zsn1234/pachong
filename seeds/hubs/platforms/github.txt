@@ -1,0 +1,20 @@
+# GitHub · 合集与趋势（发现仓库与 Wiki）
+# 发现：github.com/owner/repo
+
+# Awesome 系列（README 内大量仓库链）
+https://github.com/sindresorhus/awesome
+https://github.com/avelino/awesome-go
+https://github.com/vinta/awesome-python
+https://github.com/fffaraz/awesome-cpp
+https://github.com/enaqx/awesome-pentest
+https://github.com/dend/awesome-interview-questions
+
+# 中文资源
+https://github.com/GrowingGit/GitHub-Chinese-Top-Charts
+https://github.com/jobbole/awesome-python-cn
+
+# Trending
+https://github.com/trending
+https://github.com/trending/python
+https://github.com/trending/javascript
+https://github.com/trending/go

@@ -1,0 +1,22 @@
+# CSDN · 频道导航与搜索 hub
+# 发现：blog.csdn.net/.../article/details/数字
+
+https://blog.csdn.net/nav/python
+https://blog.csdn.net/nav/java
+https://blog.csdn.net/nav/web
+https://blog.csdn.net/nav/algorithm
+https://blog.csdn.net/nav/ai
+https://blog.csdn.net/nav/database
+https://blog.csdn.net/nav/os
+https://blog.csdn.net/nav/cloud
+https://blog.csdn.net/nav/security
+
+https://www.csdn.net/nav/ai
+https://www.csdn.net/nav/python
+https://www.csdn.net/nav/java
+
+# 站内搜索（结果页含文章链）
+https://so.csdn.net/so/search?q=数据结构&t=all&o=vip&s=0&l=&f=&p=1
+https://so.csdn.net/so/search?q=Python入门&t=all&o=vip&s=0&l=&f=&p=1
+https://so.csdn.net/so/search?q=机器学习&t=all&o=vip&s=0&l=&f=&p=1
+https://so.csdn.net/so/search?q=面试八股文&t=all&o=vip&s=0&l=&f=&p=1

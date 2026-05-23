@@ -1,0 +1,13 @@
+# 论坛 / 社区 hub
+# 发现：讨论帖、博客文章链
+
+https://segmentfault.com/blogs
+https://segmentfault.com/tags/python
+https://segmentfault.com/tags/java
+https://segmentfault.com/tags/算法
+
+https://www.nowcoder.com/discuss?type=2&order=3
+https://www.nowcoder.com/discuss?type=2&order=1
+
+https://leetcode.cn/problemset/all/
+https://leetcode.cn/leetbook/

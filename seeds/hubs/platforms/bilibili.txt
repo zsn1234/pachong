@@ -1,0 +1,24 @@
+# B 站 · 知识/分区/排行榜 hub（配合 cookie.txt 效果更好）
+# 发现：视频 BV、专栏 cv
+
+# 全站排行榜
+https://www.bilibili.com/v/popular/rank/all
+https://www.bilibili.com/v/popular/rank/knowledge
+https://www.bilibili.com/v/popular/rank/tech
+https://www.bilibili.com/v/popular/rank/career
+
+# 每周必看 / 入站必刷
+https://www.bilibili.com/v/popular/weekly
+https://www.bilibili.com/v/popular/history
+
+# 分区热门（知识区相关 rid）
+https://www.bilibili.com/v/popular/rank/knowledge
+https://www.bilibili.com/v/popular/music
+https://www.bilibili.com/v/popular/tech
+
+# 知识区 / 科技区入口
+https://www.bilibili.com/c/knowledge/
+https://www.bilibili.com/c/tech/
+
+# 专栏（阅读区热门，页面内链 cv）
+https://www.bilibili.com/read/home/

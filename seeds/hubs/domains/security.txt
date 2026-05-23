@@ -1,0 +1,9 @@
+# 领域：网络安全 / 渗透 / 运维安全
+
+https://blog.csdn.net/nav/security
+https://so.csdn.net/so/search?q=Web安全&t=all&o=vip&s=0&l=&f=&p=1
+https://so.csdn.net/so/search?q=CTF&t=all&o=vip&s=0&l=&f=&p=1
+
+https://juejin.cn/tag/安全
+https://github.com/enaqx/awesome-pentest
+https://github.com/topics/cybersecurity
